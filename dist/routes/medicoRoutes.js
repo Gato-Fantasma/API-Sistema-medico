@@ -1,0 +1,11 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const medicoController_1 = require("../controllers/medicoController");
+const router = (0, express_1.Router)();
+router.post("/medicos", medicoController_1.criarMedico);
+router.get("/medicos", medicoController_1.listarMedicos);
+router.get("/medicos/:crm", medicoController_1.buscarMedico);
+router.put("/medicos/:crm", medicoController_1.atualizarMedico);
+router.delete("/medicos/:crm", medicoController_1.deletarMedico);
+exports.default = router;
