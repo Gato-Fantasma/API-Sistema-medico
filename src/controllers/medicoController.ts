@@ -1,60 +1,52 @@
-import { Request, Response } from "express";
+import { Request, Response } from 'express';
+import * as medicoService from '../services/medicoService';
 
-let medicos: any[] = [];
-
-export const criarMedico = (req: Request, res: Response) => {
-  const { crm, nome, especialidade } = req.body;
-
-  if (medicos.find((m) => m.crm === crm)) {
-    return res.status(400).json({ message: "CRM já cadastrado" });
+export const createMedico = async (req: Request, res: Response) => {
+  try {
+    const medico = await medicoService.create(req.body);
+    return res.status(201).json(medico);
+  } catch (error: any) {
+    if (error.code === 'P2002') return res.status(409).json({ message: `Campo único já existe: ${error.meta.target}` });
+    return res.status(500).json({ message: error.message });
   }
-
-  const novoMedico = { crm, nome, especialidade };
-  medicos.push(novoMedico);
-
-  return res.status(201).json(novoMedico);
 };
 
-export const listarMedicos = (req: Request, res: Response) => {
-  return res.json(medicos);
+export const getAllMedicos = async (req: Request, res: Response) => {
+  try {
+    const medicos = await medicoService.getAll();
+    return res.json(medicos);
+  } catch (error: any) {
+    return res.status(500).json({ message: error.message });
+  }
 };
 
-export const buscarMedico = (req: Request, res: Response) => {
-  const { crm } = req.params;
-  const medico = medicos.find((m) => m.crm === crm);
-
-  if (!medico) {
-    return res.status(404).json({ message: "Médico não encontrado" });
+export const getMedicoById = async (req: Request, res: Response) => {
+  try {
+    const medico = await medicoService.getById(Number(req.params.id));
+    if (!medico) return res.status(404).json({ message: 'Médico(a) não encontrado(a).' });
+    return res.json(medico);
+  } catch (error: any) {
+    return res.status(500).json({ message: error.message });
   }
-
-  return res.json(medico);
 };
 
-export const atualizarMedico = (req: Request, res: Response) => {
-  const { crm } = req.params;
-  const { nome, especialidade } = req.body;
-
-  const medico = medicos.find((m) => m.crm === crm);
-
-  if (!medico) {
-    return res.status(404).json({ message: "Médico não encontrado" });
+export const updateMedico = async (req: Request, res: Response) => {
+  try {
+    const medico = await medicoService.update(Number(req.params.id), req.body);
+    return res.json(medico);
+  } catch (error: any) {
+    if (error.code === 'P2025') return res.status(404).json({ message: 'Médico(a) não encontrado(a).' });
+    if (error.code === 'P2002') return res.status(409).json({ message: `Campo único já existe: ${error.meta.target}` });
+    return res.status(500).json({ message: error.message });
   }
-
-  medico.nome = nome;
-  medico.especialidade = especialidade;
-
-  return res.json(medico);
 };
 
-export const deletarMedico = (req: Request, res: Response) => {
-  const { crm } = req.params;
-  const index = medicos.findIndex((m) => m.crm === crm);
-
-  if (index === -1) {
-    return res.status(404).json({ message: "Médico não encontrado" });
+export const deleteMedico = async (req: Request, res: Response) => {
+  try {
+    await medicoService.remove(Number(req.params.id));
+    return res.status(204).send();
+  } catch (error: any) {
+    if (error.code === 'P2025') return res.status(404).json({ message: 'Médico(a) não encontrado(a).' });
+    return res.status(500).json({ message: error.message });
   }
-
-  medicos.splice(index, 1);
-
-  return res.status(204).send();
 };

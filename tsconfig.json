@@ -1,15 +1,13 @@
 {
   "compilerOptions": {
-    "target": "ES2020",
-    "module": "commonjs",
-    "rootDir": "src",
-    "outDir": "dist",
-    "strict": true,
-    "esModuleInterop": true,
+    "target": "es6", // Versão do JavaScript de saída
+    "module": "commonjs", // Sistema de módulos
+    "rootDir": "./src", // Onde nosso código .ts estará
+    "outDir": "./dist", // Onde o JavaScript compilado será salvo
+    "esModuleInterop": true, // Permite compatibilidade entre módulos CommonJS e ES
     "forceConsistentCasingInFileNames": true,
-    "skipLibCheck": true,
-    "types": ["node", "express"]
-  },
-  "include": ["src"],
-  "exclude": ["node_modules"]
+    "strict": true, // Habilita todas as checagens de tipo estritas
+    "skipLibCheck": true
+  }
 }
+

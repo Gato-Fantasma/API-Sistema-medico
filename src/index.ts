@@ -1,11 +1,19 @@
-import express from "express";
-import medicoRoutes from "./routes/medicoRoutes";
+
+import express from 'express';
+import 'dotenv/config';
+import routes from './routes';
+import { setupSwagger } from './swagger';
 
 const app = express();
+
 app.use(express.json());
 
-app.use("/api", medicoRoutes);
+setupSwagger(app);
 
-app.listen(3000, () => {
-  console.log("API rodando em http://localhost:3000/api/medicos");
+app.use('', routes);
+
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+  console.log(`🚀 Server is running on http://localhost:${PORT}`);
 });
